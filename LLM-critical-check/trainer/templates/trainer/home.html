@@ -1,0 +1,17 @@
+{% extends 'trainer/base.html' %}
+{% block title %}Личный кабинет | CRIT-check{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="small">Добро пожаловать, {{ participant.anon_code }}</p>
+  <h1>Выберите задание</h1>
+  <p>Проходите задания по порядку и в удобном темпе. Ответы сохраняются автоматически.</p>
+  <div class="grid">
+    {% for card in cards %}
+      {% if card.available %}<a class="stage" href="{% url 'trainer:activity' card.slug %}">{% else %}<div class="stage" aria-disabled="true">{% endif %}
+        <div><p class="small">{% if card.timed %}Ограничено по времени{% else %}Без ограничения времени{% endif %}</p><h2>{{ card.label }}</h2><p>{% if card.slug == 'training' %}Изучайте примеры и тренируйтесь проверять утверждения.{% else %}Проверяйте ответы ИИ по источникам и данным.{% endif %}</p></div>
+        {% if card.locked_reason %}<strong>{{ card.locked_reason }}</strong>{% else %}<strong>Выполнено: {{ card.completed }} из {{ card.total }}</strong>{% endif %}
+      {% if card.available %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

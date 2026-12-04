@@ -1,0 +1,10 @@
+{% extends 'trainer/base.html' %}
+{% block title %}Вход для участников | Проверь ИИ{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <p class="small">Тестирование критического мышления</p>
+  <h1>Добро пожаловать!</h1>
+  <p>Введите свой код, чтобы начать или продолжить. Коды групп A и B начинаются с STUDY-A или STUDY-B и заканчиваются номером. Любые другие коды относятся к группе Trial. Ответы и время сохраняются под этим кодом.</p>
+  <form method="post">{% csrf_token %}{{ form.non_field_errors }}<label for="{{ form.anon_code.id_for_label }}">{{ form.anon_code.label }}</label>{{ form.anon_code }}{{ form.anon_code.errors }}<p><button type="submit">Войти</button></p></form>
+</section>
+{% endblock %}
