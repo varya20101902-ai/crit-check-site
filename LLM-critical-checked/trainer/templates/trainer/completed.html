@@ -1,0 +1,5 @@
+{% extends 'trainer/base.html' %}
+{% block title %}Завершено | Проверь ИИ{% endblock %}
+{% block content %}
+<section class="panel narrow"><p class="small">{{ stage_label }}</p><h1>Тест завершён</h1><p>Вопросов пройдено: {{ total }}. Ваши ответы доступны администратору исследования.</p><p><a class="button" href="{% url 'trainer:home' %}">Вернуться в личный кабинет</a></p></section>
+{% endblock %}

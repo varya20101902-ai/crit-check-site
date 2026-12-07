@@ -1,0 +1,44 @@
+{% extends 'trainer/base.html' %}
+{% block title %}{{ task.get_stage_display }} | Проверь ИИ{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="metadata"><span>{{ task.get_stage_display }} · Вопрос {{ task.order }} из {{ total }}</span>{% if is_timed %}<span class="timer" id="timer" data-seconds="{{ task.time_limit_seconds }}">Осталось времени: --:--</span>{% endif %}</div>
+  <p class="small">{{ task.get_kind_display }} · {{ task.get_media_type_display }}</p>
+  <h1>Вопрос {{ task.order }}</h1>
+  {% if task.media_url %}<p><a class="button secondary" href="{{ task.media_url }}" target="_blank" rel="noopener">Открыть {{ task.get_media_type_display|lower }}</a></p>{% endif %}
+  <h2>{% if task.kind == 'lesson' %}Краткий обзор{% else %}Источник{% endif %}</h2><div class="content-block">{{ task.source_text }}</div>
+  <h2>{% if task.kind == 'lesson' %}Попробуйте применить этот способ{% else %}Вопрос{% endif %}</h2><div class="content-block">{{ task.question_text }}</div>
+  {% if task.kind != 'lesson' and ai_revealed %}<h2>Ответ ИИ</h2><div class="content-block ai">{{ task.ai_response_text }}</div>{% endif %}
+  {% if saved_own_answer %}<h2>Ваш ответ</h2><div class="content-block">{{ saved_own_answer }}</div>{% endif %}
+  {% if show_feedback %}
+    <div class="feedback {% if not submission.is_correct %}wrong{% endif %}">
+      <h2>{% if submission.is_correct %}Вердикт верный.{% else %}Проверьте свой вердикт.{% endif %}</h2>
+      {% if task.answer_mode == 'count' %}<p><strong>Правильный вариант:</strong> {{ task.correct_option }}</p>{% else %}<p><strong>Вердикт:</strong> {% if task.is_ai_correct %}Верно{% else %}Ошибочно{% endif %}</p>{% endif %}
+      <p><strong>Пояснение:</strong> {{ task.explanation }}</p>
+      {% if task.highlighted_errors %}<p><strong>На что обратить внимание:</strong> <u>{{ task.highlighted_errors }}</u></p>{% endif %}
+      <p class="tip"><strong>Совет:</strong> {{ task.checking_tips }}</p>
+    </div>
+    <p><a class="button" href="{% url 'trainer:activity' stage %}">Следующий вопрос</a></p>
+  {% elif task.kind == 'lesson' %}
+    <div class="feedback"><h2>Главная мысль</h2><p>{{ task.explanation }}</p>{% if task.highlighted_errors %}<p><strong>На что обратить внимание:</strong> <u>{{ task.highlighted_errors }}</u></p>{% endif %}<p class="tip"><strong>Совет:</strong> {{ task.checking_tips }}</p></div>
+    <form method="post" id="lesson-form">{% csrf_token %}<input name="time_spent_seconds" id="time_spent_seconds" type="hidden" value="0"><p><button type="submit">Прочитал(а), продолжить</button></p></form>
+  {% else %}
+    <form method="post" id="answer-form">{% csrf_token %}{{ form.non_field_errors }}
+      {% if answer_first and not ai_revealed %}
+        <label for="{{ form.own_answer.id_for_label }}">{{ form.own_answer.label }}</label>{{ form.own_answer }}{{ form.own_answer.errors }}
+      {% elif task.answer_mode == 'count' %}
+        <fieldset><legend>{{ form.selected_option.label }}</legend>{% for choice in form.selected_option %}<label class="choice">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</fieldset>
+        <label for="{{ form.explanation.id_for_label }}">{{ form.explanation.label }}</label>{{ form.explanation }}{{ form.explanation.errors }}
+        <fieldset><legend>{{ form.confidence.label }}</legend>{% for choice in form.confidence %}<label class="choice">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</fieldset>
+      {% else %}
+        <fieldset><legend>{{ form.verdict.label }}</legend>{% for choice in form.verdict %}<label class="choice">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</fieldset>
+        <label for="{{ form.explanation.id_for_label }}">{{ form.explanation.label }}</label>{{ form.explanation }}
+      {% endif %}
+      {{ form.time_spent_seconds }}<p><button type="submit">{% if answer_first and not ai_revealed %}Показать ответ ИИ{% elif task.answer_mode == 'count' %}Отправить вердикт{% else %}Отправить ответ{% endif %}</button></p>
+    </form>
+  {% endif %}
+</section>
+<script>
+  (function () { const input = document.getElementById('id_time_spent_seconds') || document.getElementById('time_spent_seconds'); const timer = document.getElementById('timer'); const started = Date.now(); const limit = timer ? Number(timer.dataset.seconds) : 0; function update(){ const elapsed=Math.floor((Date.now()-started)/1000); if(input) input.value=elapsed; if(timer){ const remaining=Math.max(0,limit-elapsed); timer.textContent='Осталось времени: '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'); } } update(); setInterval(update,1000); }());
+</script>
+{% endblock %}
